@@ -3321,6 +3321,17 @@ fn run_srsv2_numbers(
     settings: &SrsV2EncodeSettings,
     expected_frame: usize,
 ) -> Result<PassNumbers> {
+    run_srsv2_numbers_with_audit(args, seq, raw, settings, expected_frame, false)
+}
+
+fn run_srsv2_numbers_with_audit(
+    args: &Args,
+    seq: &VideoSequenceHeaderV2,
+    raw: &[u8],
+    settings: &SrsV2EncodeSettings,
+    expected_frame: usize,
+    audit: bool,
+) -> Result<PassNumbers> {
     let mut rc = SrsV2RateController::new(settings, args.fps.max(1), 1)
         .map_err(|e| anyhow!("rate controller: {e}"))?;
 
@@ -3330,6 +3341,9 @@ fn run_srsv2_numbers(
     let mut payloads = Vec::with_capacity(args.frames as usize);
     let mut psnr_src_frame = Vec::with_capacity(args.frames as usize);
     let mut enc_stats = ResidualEncodeStats::default();
+    if audit {
+        enc_stats.legacy_residual_audit = Some(Default::default());
+    }
     let mut qp_hist = Vec::with_capacity(args.frames as usize);
     let mut byte_hist = Vec::with_capacity(args.frames as usize);
     let mut prev: Option<PreviousFrameRcStats> = None;
@@ -7714,6 +7728,10 @@ fn to_markdown(r: &BenchReport) -> String {
     }
     out
 }
+
+#[cfg(test)]
+#[path = "bench_srsv2/legacy_residual_audit.rs"]
+mod legacy_residual_audit;
 
 #[cfg(test)]
 mod tests {

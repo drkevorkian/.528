@@ -1970,6 +1970,10 @@ pub(crate) fn encode_plane_intra_entropy(
                 Some(stats),
                 out,
             )?;
+            if let Some(audit) = stats.legacy_residual_audit.as_mut() {
+                audit.intra_blocks += 1;
+                audit.intra_nonzero += qfreq.iter().filter(|&&v| v != 0).count() as u64;
+            }
             match kind {
                 BlockResidualCoding::ExplicitTuples => stats.intra_explicit_blocks += 1,
                 BlockResidualCoding::RansV1 => stats.intra_rans_blocks += 1,

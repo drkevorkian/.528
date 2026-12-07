@@ -556,6 +556,12 @@ fn encode_p_macroblock(
                 rs,
             )?;
             if let Some(s) = stats.as_mut() {
+                // This branch emits the chunk; speculative RDO candidates are not counted.
+                if let Some(audit) = s.legacy_residual_audit.as_mut() {
+                    audit.inter_blocks += 1;
+                    audit.inter_nonzero += qf.iter().filter(|&&v| v != 0).count() as u64;
+                    audit.inter_chunk_bytes += c.len() as u64;
+                }
                 match kind {
                     PResidualChunkKind::LegacyTuple => s.p_explicit_chunks += 1,
                     PResidualChunkKind::Adaptive(BlockResidualCoding::ExplicitTuples) => {
