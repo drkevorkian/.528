@@ -45,8 +45,21 @@ pub enum SrsV2ResidualTokenMode {
     TokenV2,
 }
 
+/// Opt-in counters for the legacy adaptive intra and non-RDO fixed-grid P audit.
+#[derive(Debug, Clone, Default)]
+pub struct LegacyResidualAudit {
+    pub intra_blocks: u64,
+    pub intra_nonzero: u64,
+    pub inter_blocks: u64,
+    pub inter_nonzero: u64,
+    /// P chunk bodies only, excluding their outer length fields and skip masks.
+    pub inter_chunk_bytes: u64,
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct ResidualEncodeStats {
+    /// None for regular encodes. The audit harness checks the actual FR2 revisions.
+    pub legacy_residual_audit: Option<LegacyResidualAudit>,
     pub intra_explicit_blocks: u64,
     pub intra_rans_blocks: u64,
     /// Intra blocks coded with [`SrsV2ResidualContextMode::ContextV1`] (`TAG_CONTEXT_RANS_AC`).
